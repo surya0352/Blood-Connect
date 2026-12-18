@@ -88,7 +88,7 @@ export function RequestStatusPage() {
     <div className="min-h-screen bg-gray-50">
       <Header />
       <main className="pt-16">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
+        <div className="w-full px-4 sm:px-6 lg:px-10 py-12 space-y-6">
           <div className="text-center">
             <div className="w-20 h-20 mx-auto mb-6 bg-primary-100 rounded-full flex items-center justify-center">
               <CheckCircle className="w-10 h-10 text-primary-600" />

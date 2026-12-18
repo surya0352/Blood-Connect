@@ -9,7 +9,7 @@ export function AboutPage() {
       <Header />
       <main className="pt-16">
         <section className="bg-white border-b border-gray-100">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="w-full px-4 sm:px-6 lg:px-10 py-12">
             <Badge variant="primary" className="mb-3">Academic Prototype • Ghaziabad & NCR</Badge>
             <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
               About BloodConnect
@@ -22,7 +22,7 @@ export function AboutPage() {
         </section>
 
         <section className="py-10">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="w-full px-4 sm:px-6 lg:px-10 space-y-6">
             {/* Medical Disclaimer */}
             <Card variant="outlined" className="p-6 border-red-200 bg-red-50">
               <div className="flex items-start gap-4">

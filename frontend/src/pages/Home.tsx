@@ -115,7 +115,7 @@ export function Home() {
         <section className="relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-primary-50 via-white to-red-50" />
           <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=%2260%22 height=%2260%22 viewBox=%220 0 60 60%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cg fill=%22none%22 fill-rule=%22evenodd%22%3E%3Cg fill=%22%23ef4444%22 fill-opacity=%220.03%22%3E%3Cpath d=%22M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-50" />
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-32">
+          <div className="relative w-full px-4 sm:px-6 lg:px-10 py-20 lg:py-32">
             <div className="max-w-3xl">
               <Badge variant="primary" className="mb-6 animate-in fade-in">
                 <Droplet className="w-3 h-3 mr-1.5" />
@@ -159,7 +159,7 @@ export function Home() {
 
         {/* Stats Section */}
         <section className="py-16 bg-white border-y border-gray-100">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="w-full px-4 sm:px-6 lg:px-10">
             <StatsGrid>
               {stats.map((stat, index) => (
                 <StatsCard key={index} {...stat} />
@@ -170,7 +170,7 @@ export function Home() {
 
         {/* How It Works */}
         <section className="py-20 bg-gray-50">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="w-full px-4 sm:px-6 lg:px-10">
             <div className="text-center max-w-2xl mx-auto mb-16">
               <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">How It Works</h2>
               <p className="text-lg text-gray-600">Three simple steps to connect with donors or request blood</p>
@@ -219,7 +219,7 @@ export function Home() {
 
         {/* Features */}
         <section className="py-20 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="w-full px-4 sm:px-6 lg:px-10">
             <div className="text-center max-w-2xl mx-auto mb-16">
               <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">Why Choose BloodConnect</h2>
               <p className="text-lg text-gray-600">Built for speed, safety, and reliability</p>
@@ -240,7 +240,7 @@ export function Home() {
 
         {/* Blood Types */}
         <section className="py-20 bg-gray-50">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="w-full px-4 sm:px-6 lg:px-10">
             <div className="text-center max-w-2xl mx-auto mb-12">
               <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">All Blood Types Supported</h2>
               <p className="text-lg text-gray-600">Find compatible donors for any blood type</p>
@@ -262,7 +262,7 @@ export function Home() {
 
         {/* Testimonials */}
         <section className="py-20 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="w-full px-4 sm:px-6 lg:px-10">
             <div className="text-center max-w-2xl mx-auto mb-16">
               <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">Trusted by Thousands</h2>
               <p className="text-lg text-gray-600">Real stories from our community</p>
@@ -295,7 +295,7 @@ export function Home() {
 
         {/* CTA Section */}
         <section className="py-20 bg-gradient-to-r from-primary-600 to-primary-800">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <div className="w-full px-4 sm:px-6 lg:px-10 text-center">
             <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">Ready to Make a Difference?</h2>
             <p className="text-lg text-primary-100 mb-8 max-w-2xl mx-auto">
               Join 50,000+ verified donors saving lives across India. Whether you need blood or want to donate, BloodConnect is here to help.

@@ -125,7 +125,7 @@ export function FindDonors() {
       <main className="pt-16">
         {/* Page Header */}
         <section className="bg-white border-b border-gray-100">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="w-full px-4 sm:px-6 lg:px-10 py-8">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
                 <h1 className="text-3xl font-bold text-gray-900">Find Blood Donors</h1>
@@ -144,7 +144,7 @@ export function FindDonors() {
 
         {/* Search & Filters */}
         <section className="bg-white border-b border-gray-100">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="w-full px-4 sm:px-6 lg:px-10 py-6">
             <SearchFilters
               filters={filters}
               onChange={handleFilterChange}
@@ -158,8 +158,8 @@ export function FindDonors() {
 
         {/* Active Filters Tags */}
         {hasActiveFilters && (
-          <div className="bg-gray-50 border-b border-gray-100 px-4 sm:px-6 lg:px-8 py-3">
-            <div className="max-w-7xl mx-auto flex flex-wrap items-center gap-2">
+          <div className="bg-gray-50 border-b border-gray-100 px-4 sm:px-6 lg:px-10 py-3">
+            <div className="w-full flex flex-wrap items-center gap-2">
               <span className="text-sm text-gray-500">Active filters:</span>
               {filters.bloodType && (
                 <Button variant="ghost" size="sm" className="gap-1" onClick={() => handleFilterChange({ ...filters, bloodType: undefined })}>
@@ -189,7 +189,7 @@ export function FindDonors() {
 
         {/* Results */}
         <section className="py-8">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="w-full px-4 sm:px-6 lg:px-10">
             {isLoading ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {Array.from({ length: 6 }).map((_, i) => (
@@ -234,7 +234,7 @@ export function FindDonors() {
         {/* Map View */}
         {showMap && (
           <section className="py-8 bg-white border-t border-gray-100">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="w-full px-4 sm:px-6 lg:px-10">
               <Card className="p-4">
                 <DonorMap donors={sortedDonors} userLocation={userLocation} />
               </Card>

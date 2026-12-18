@@ -417,7 +417,7 @@ export function RequestBlood() {
     <div className="min-h-screen bg-gray-50">
       <Header />
       <main className="pt-16">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="w-full px-4 sm:px-6 lg:px-10 py-8">
           {/* Progress Steps */}
           <div className="mb-8">
             <div className="flex items-center justify-between">

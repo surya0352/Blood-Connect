@@ -12,6 +12,11 @@ import {
   RequestStatusPage,
   AdminDashboard,
   AboutPage,
+  HelpCenterPage,
+  SafetyGuidelinesPage,
+  EligibilityCriteriaPage,
+  FAQPage,
+  ContactPage,
   NotFound,
 } from './pages';
 
@@ -25,6 +30,11 @@ function AppRoutes() {
       <Route path="/hospitals" element={<Hospitals />} />
       <Route path="/admin" element={<AdminDashboard />} />
       <Route path="/about" element={<AboutPage />} />
+      <Route path="/help" element={<HelpCenterPage />} />
+      <Route path="/safety" element={<SafetyGuidelinesPage />} />
+      <Route path="/eligibility" element={<EligibilityCriteriaPage />} />
+      <Route path="/faq" element={<FAQPage />} />
+      <Route path="/contact" element={<ContactPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/request-status/:id" element={<RequestStatusPage />} />
