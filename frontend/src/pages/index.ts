@@ -6,4 +6,6 @@ export { Hospitals } from './Hospitals';
 export { RegisterPage } from './Register';
 export { LoginPage } from './Login';
 export { RequestStatusPage } from './RequestStatus';
+export { AdminDashboard } from './AdminDashboard';
+export { AboutPage } from './About';
 export { NotFound } from './NotFound';

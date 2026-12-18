@@ -10,6 +10,8 @@ import {
   RegisterPage,
   LoginPage,
   RequestStatusPage,
+  AdminDashboard,
+  AboutPage,
   NotFound,
 } from './pages';
 
@@ -21,6 +23,8 @@ function AppRoutes() {
       <Route path="/request-blood" element={<RequestBlood />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/hospitals" element={<Hospitals />} />
+      <Route path="/admin" element={<AdminDashboard />} />
+      <Route path="/about" element={<AboutPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/request-status/:id" element={<RequestStatusPage />} />

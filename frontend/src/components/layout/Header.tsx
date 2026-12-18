@@ -1,12 +1,22 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Button, Avatar, Dropdown, ActionDropdown } from '../ui';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Button, Avatar } from '../ui';
 import { useApp } from '../../context/AppContext';
-import { Menu, X, Heart, User, LogOut, Bell, Settings, Shield, HelpCircle, MapPin, Droplet } from 'lucide-react';
+import { Menu, X, Heart, User, LogOut, Bell, Settings, Shield, Droplet, ShieldAlert } from 'lucide-react';
 
 export function Header() {
-  const { user, isAuthenticated, logout, unreadNotificationsCount, fetchNotifications } = useApp();
+  const {
+    user,
+    isAuthenticated,
+    logout,
+    notifications,
+    unreadNotificationsCount,
+    fetchNotifications,
+    markNotificationRead,
+    markAllNotificationsRead,
+  } = useApp();
   const location = useLocation();
+  const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
@@ -39,16 +49,19 @@ export function Header() {
 
   const profileItems = isAuthenticated
     ? [
-        { label: 'My Profile', onClick: () => { setIsProfileOpen(false); }, icon: <User className="w-4 h-4" /> },
-        { label: 'My Requests', onClick: () => { setIsProfileOpen(false); }, icon: <Heart className="w-4 h-4" /> },
-        { label: 'Donation History', onClick: () => { setIsProfileOpen(false); }, icon: <Droplet className="w-4 h-4" /> },
-        { label: 'Settings', onClick: () => { setIsProfileOpen(false); }, icon: <Settings className="w-4 h-4" /> },
-        { label: 'Logout', onClick: () => { logout(); setIsProfileOpen(false); }, icon: <LogOut className="w-4 h-4" />, danger: true },
+        { label: 'Dashboard', onClick: () => { setIsProfileOpen(false); navigate('/dashboard'); }, icon: <User className="w-4 h-4" /> },
+        { label: 'My Requests', onClick: () => { setIsProfileOpen(false); navigate('/dashboard'); }, icon: <Heart className="w-4 h-4" /> },
+        { label: 'Donation History', onClick: () => { setIsProfileOpen(false); navigate('/dashboard'); }, icon: <Droplet className="w-4 h-4" /> },
+        ...(user?.role === 'admin'
+          ? [{ label: 'Admin Dashboard', onClick: () => { setIsProfileOpen(false); navigate('/admin'); }, icon: <ShieldAlert className="w-4 h-4" /> }]
+          : []),
+        { label: 'Settings', onClick: () => { setIsProfileOpen(false); navigate('/dashboard?settings=1'); }, icon: <Settings className="w-4 h-4" /> },
+        { label: 'Logout', onClick: () => { logout(); setIsProfileOpen(false); navigate('/'); }, icon: <LogOut className="w-4 h-4" />, danger: true },
       ]
     : [
-        { label: 'Login', onClick: () => { setIsProfileOpen(false); }, icon: <User className="w-4 h-4" /> },
-        { label: 'Register as Donor', onClick: () => { setIsProfileOpen(false); }, icon: <Heart className="w-4 h-4" /> },
-        { label: 'Register as Recipient', onClick: () => { setIsProfileOpen(false); }, icon: <User className="w-4 h-4" /> },
+        { label: 'Login', onClick: () => { setIsProfileOpen(false); navigate('/login'); }, icon: <User className="w-4 h-4" /> },
+        { label: 'Register as Donor', onClick: () => { setIsProfileOpen(false); navigate('/register?role=donor'); }, icon: <Heart className="w-4 h-4" /> },
+        { label: 'Register as Recipient', onClick: () => { setIsProfileOpen(false); navigate('/register?role=recipient'); }, icon: <User className="w-4 h-4" /> },
       ];
 
   return (
@@ -78,6 +91,16 @@ export function Header() {
                 {link.label}
               </Link>
             ))}
+            {user?.role === 'admin' && (
+              <Link
+                to="/admin"
+                className={`text-sm font-medium transition-colors ${
+                  isActive('/admin') ? 'text-primary-600' : 'text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                Admin
+              </Link>
+            )}
           </div>
 
           {/* Right Side Actions */}
@@ -105,12 +128,36 @@ export function Header() {
                   <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl border border-gray-200 shadow-lg animate-in slide-down z-50">
                     <div className="p-4 border-b border-gray-100 flex items-center justify-between">
                       <h3 className="font-semibold text-gray-900">Notifications</h3>
-                      <Button variant="ghost" size="sm" onClick={() => {}}>Mark all read</Button>
+                      <Button variant="ghost" size="sm" onClick={() => markAllNotificationsRead()}>
+                        Mark all read
+                      </Button>
                     </div>
-                    <div className="max-h-96 overflow-y-auto">
-                      <div className="p-4 text-center text-gray-500">
-                        No notifications yet
-                      </div>
+                    <div className="max-h-96 overflow-y-auto divide-y divide-gray-100">
+                      {notifications.length === 0 ? (
+                        <div className="p-4 text-center text-gray-500">No notifications yet</div>
+                      ) : (
+                        notifications.map((notif) => (
+                          <button
+                            key={notif.id}
+                            onClick={() => {
+                              markNotificationRead(notif.id);
+                              setIsNotificationsOpen(false);
+                              if (notif.relatedId) {
+                                navigate(`/request-status/${notif.relatedId}`);
+                              }
+                            }}
+                            className={`w-full text-left p-3.5 hover:bg-gray-50 transition-colors ${
+                              !notif.isRead ? 'bg-primary-50/40' : ''
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="text-sm font-medium text-gray-900">{notif.title}</p>
+                              {!notif.isRead && <span className="w-2 h-2 rounded-full bg-primary-600 mt-1.5 flex-shrink-0" />}
+                            </div>
+                            <p className="text-xs text-gray-600 mt-1">{notif.message}</p>
+                          </button>
+                        ))
+                      )}
                     </div>
                   </div>
                 )}
@@ -207,12 +254,35 @@ export function Header() {
                   {link.label}
                 </Link>
               ))}
+              {user?.role === 'admin' && (
+                <Link
+                  to="/admin"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="px-3 py-2 rounded-lg text-base font-medium text-gray-600 hover:bg-gray-50"
+                >
+                  Admin
+                </Link>
+              )}
               {!isAuthenticated && (
                 <div className="pt-2 border-t border-gray-100 flex gap-2">
-                  <Button variant="outline" className="flex-1" onClick={() => setIsMenuOpen(false)}>
+                  <Button
+                    variant="outline"
+                    className="flex-1"
+                    onClick={() => {
+                      setIsMenuOpen(false);
+                      navigate('/login');
+                    }}
+                  >
                     Login
                   </Button>
-                  <Button variant="primary" className="flex-1" onClick={() => setIsMenuOpen(false)}>
+                  <Button
+                    variant="primary"
+                    className="flex-1"
+                    onClick={() => {
+                      setIsMenuOpen(false);
+                      navigate('/register');
+                    }}
+                  >
                     Register
                   </Button>
                 </div>

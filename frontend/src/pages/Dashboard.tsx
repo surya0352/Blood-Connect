@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Header, Footer } from '../components/layout';
-import { Button, Card, Badge, Avatar, Tabs, TabList, TabTrigger, TabContent } from '../components/ui';
+import { Button, Card, Badge, Tabs, TabList, TabTrigger, TabContent } from '../components/ui';
 import { RequestCard, StatsCard, StatsGrid, BloodTypeBadge } from '../components/features';
-import { BloodRequest, RequestStatus, DonorProfile } from '../types';
+import { BloodRequest, DonorProfile } from '../types';
 import { api } from '../services/api';
 import { useApp } from '../context/AppContext';
 import { useToast } from '../components/ui/Toast';
@@ -18,13 +19,11 @@ import {
   CheckCircle,
   XCircle,
   Loader2,
-  AlertTriangle,
-  Plus,
   Bell,
   History,
   Star,
   Shield,
-  X
+  X,
 } from 'lucide-react';
 
 const STATUS_TABS = [
@@ -45,9 +44,18 @@ const StarIcon = () => <Star className="w-4 h-4" />;
 const LogOutIcon = () => <LogOut className="w-4 h-4" />;
 
 export function Dashboard() {
-  const { user, fetchRequests, fetchNotifications, unreadNotificationsCount, logout } = useApp();
+  const navigate = useNavigate();
+  const {
+    user,
+    requests,
+    fetchRequests,
+    fetchNotifications,
+    unreadNotificationsCount,
+    updateProfile,
+    deactivateProfile,
+    logout,
+  } = useApp();
   const { toast } = useToast();
-  const [requests, setRequests] = useState<BloodRequest[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<string>('all');
   const [showProfile, setShowProfile] = useState(false);
@@ -62,9 +70,7 @@ export function Dashboard() {
     loadData();
   }, [fetchRequests, fetchNotifications]);
 
-  const filteredRequests = activeTab === 'all'
-    ? requests
-    : requests.filter(r => r.status === activeTab);
+  const filteredRequests = activeTab === 'all' ? requests : requests.filter((r) => r.status === activeTab);
 
   const stats = [
     {
@@ -78,7 +84,7 @@ export function Dashboard() {
     },
     {
       title: 'Active Requests',
-      value: requests.filter(r => r.status === 'pending' || r.status === 'matched' || r.status === 'in-progress').length,
+      value: requests.filter((r) => r.status === 'pending' || r.status === 'matched' || r.status === 'in-progress').length,
       change: -1,
       icon: <Clock className="w-6 h-6" />,
       iconColor: 'text-orange-600',
@@ -87,7 +93,7 @@ export function Dashboard() {
     },
     {
       title: 'Completed',
-      value: requests.filter(r => r.status === 'completed').length,
+      value: requests.filter((r) => r.status === 'completed').length,
       change: 5,
       icon: <CheckCircle className="w-6 h-6" />,
       iconColor: 'text-green-600',
@@ -108,12 +114,12 @@ export function Dashboard() {
   const handleAcceptMatch = async (request: BloodRequest) => {
     if (!user) return;
     try {
-      const result = await api.respondToMatch(request.id, user.id, true);
+      const result = await api.respondToRequest(request.id, { response: 'interested', shareContact: true });
       if (result.success) {
-        setRequests(prev => prev.map(r => r.id === request.id ? result.data! : r));
-        toast({ type: 'success', title: 'Match Accepted', message: 'Donor has been notified.' });
+        await fetchRequests();
+        toast({ type: 'success', title: 'Response Sent', message: 'Requester has been notified.' });
       }
-    } catch (error) {
+    } catch {
       toast({ type: 'error', title: 'Error', message: 'Failed to accept match.' });
     }
   };
@@ -121,13 +127,26 @@ export function Dashboard() {
   const handleDeclineMatch = async (request: BloodRequest) => {
     if (!user) return;
     try {
-      const result = await api.respondToMatch(request.id, user.id, false);
+      const result = await api.respondToRequest(request.id, { response: 'declined', shareContact: false });
       if (result.success) {
-        setRequests(prev => prev.map(r => r.id === request.id ? result.data! : r));
-        toast({ type: 'success', title: 'Match Declined', message: 'Other donors will be notified.' });
+        await fetchRequests();
+        toast({ type: 'success', title: 'Response Sent', message: 'Other donors will be notified.' });
       }
-    } catch (error) {
+    } catch {
       toast({ type: 'error', title: 'Error', message: 'Failed to decline match.' });
+    }
+  };
+
+  const handleToggleAvailability = async () => {
+    if (!user) return;
+    const next = !user.isAvailable;
+    const ok = await updateProfile({ isAvailable: next });
+    if (ok) {
+      toast({
+        type: 'success',
+        title: next ? 'Marked Available' : 'Marked Unavailable',
+        message: next ? 'You will receive matching blood request alerts.' : 'You are paused from new donor matches.',
+      });
     }
   };
 
@@ -138,7 +157,7 @@ export function Dashboard() {
           <Heart className="w-16 h-16 text-primary-600 mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Please Sign In</h2>
           <p className="text-gray-600 mb-6">You need to be logged in to access your dashboard.</p>
-          <Button onClick={() => { window.location.href = '/login'; }} leftIcon={<UserIcon />}>
+          <Button onClick={() => navigate('/login')} leftIcon={<UserIcon />}>
             Sign In
           </Button>
         </Card>
@@ -156,8 +175,23 @@ export function Dashboard() {
               <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
               <p className="mt-1 text-gray-600">Manage your blood requests and track donations</p>
             </div>
-            <div className="flex items-center gap-3">
-              <Button variant="outline" leftIcon={<BellIcon />} onClick={() => {}}>
+            <div className="flex flex-wrap items-center gap-3">
+              {user.role === 'donor' && (
+                <Button
+                  variant={user.isAvailable ? 'primary' : 'outline'}
+                  onClick={handleToggleAvailability}
+                >
+                  {user.isAvailable ? 'Available to Donate' : 'Unavailable'}
+                </Button>
+              )}
+              {user.role === 'admin' && (
+                <Link to="/admin">
+                  <Button variant="primary" leftIcon={<Shield className="w-4 h-4" />}>
+                    Admin Panel
+                  </Button>
+                </Link>
+              )}
+              <Button variant="outline" leftIcon={<BellIcon />} onClick={() => fetchNotifications()}>
                 Notifications {unreadNotificationsCount > 0 && <Badge variant="danger" className="ml-1">{unreadNotificationsCount}</Badge>}
               </Button>
               <Button variant="outline" leftIcon={<SettingsIcon />} onClick={() => setShowProfile(true)}>
@@ -188,6 +222,7 @@ export function Dashboard() {
                 isLoading={isLoading}
                 onAccept={handleAcceptMatch}
                 onDecline={handleDeclineMatch}
+                onViewDetails={(r) => navigate(`/request-status/${r.id}`)}
                 currentUserId={user.id}
               />
             </TabContent>
@@ -198,6 +233,7 @@ export function Dashboard() {
                   isLoading={isLoading}
                   onAccept={handleAcceptMatch}
                   onDecline={handleDeclineMatch}
+                  onViewDetails={(r) => navigate(`/request-status/${r.id}`)}
                   currentUserId={user.id}
                 />
               </TabContent>
@@ -207,7 +243,20 @@ export function Dashboard() {
       </main>
       <Footer />
       {showProfile && (
-        <ProfileModal user={user} onClose={() => setShowProfile(false)} onLogout={logout} />
+        <ProfileModal
+          user={user}
+          onClose={() => setShowProfile(false)}
+          onLogout={logout}
+          onToggleAvailability={handleToggleAvailability}
+          onDeactivate={async () => {
+            const ok = await deactivateProfile();
+            if (ok) {
+              toast({ type: 'info', title: 'Profile Deactivated', message: 'Your profile has been deactivated.' });
+              setShowProfile(false);
+              navigate('/');
+            }
+          }}
+        />
       )}
     </div>
   );
@@ -218,12 +267,14 @@ function RequestsList({
   isLoading,
   onAccept,
   onDecline,
+  onViewDetails,
   currentUserId,
 }: {
   requests: BloodRequest[];
   isLoading: boolean;
   onAccept: (request: BloodRequest) => void;
   onDecline: (request: BloodRequest) => void;
+  onViewDetails: (request: BloodRequest) => void;
   currentUserId: string;
 }) {
   if (isLoading) {
@@ -269,13 +320,26 @@ function RequestsList({
           variant="dashboard"
           onAccept={onAccept}
           onDecline={onDecline}
+          onViewDetails={onViewDetails}
         />
       ))}
     </div>
   );
 }
 
-function ProfileModal({ user, onClose, onLogout }: { user: DonorProfile; onClose: () => void; onLogout: () => void }) {
+function ProfileModal({
+  user,
+  onClose,
+  onLogout,
+  onToggleAvailability,
+  onDeactivate,
+}: {
+  user: DonorProfile;
+  onClose: () => void;
+  onLogout: () => void;
+  onToggleAvailability: () => void;
+  onDeactivate: () => void;
+}) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
       <div className="bg-white rounded-2xl shadow-xl max-w-md w-full animate-in animate-slide-up">
@@ -293,7 +357,11 @@ function ProfileModal({ user, onClose, onLogout }: { user: DonorProfile; onClose
               <p className="text-gray-500">{user.email}</p>
               <div className="mt-2 flex items-center gap-2">
                 <BloodTypeBadge bloodType={user.bloodType} size="sm" />
-                {user.isVerified && <Badge variant="success" dot><Shield className="w-3 h-3" /> Verified</Badge>}
+                {user.isVerified && (
+                  <Badge variant="success" dot>
+                    <Shield className="w-3 h-3" /> Verified
+                  </Badge>
+                )}
               </div>
             </div>
           </div>
@@ -310,11 +378,31 @@ function ProfileModal({ user, onClose, onLogout }: { user: DonorProfile; onClose
           </div>
 
           <div className="space-y-2">
-            <Button variant="outline" className="w-full justify-start" leftIcon={<UserIcon />}>Edit Profile</Button>
-            <Button variant="outline" className="w-full justify-start" leftIcon={<HistoryIcon />}>Donation History</Button>
-            <Button variant="outline" className="w-full justify-start" leftIcon={<CalendarIcon />}>Availability Schedule</Button>
-            <Button variant="outline" className="w-full justify-start" leftIcon={<StarIcon />}>Reviews & Ratings</Button>
-            <Button variant="danger" className="w-full justify-start" leftIcon={<LogOutIcon />} onClick={() => { onLogout(); onClose(); }}>Logout</Button>
+            {user.role === 'donor' && (
+              <Button variant="outline" className="w-full justify-start" leftIcon={<CalendarIcon />} onClick={onToggleAvailability}>
+                Availability: {user.isAvailable ? 'Available (Click to Pause)' : 'Unavailable (Click to Enable)'}
+              </Button>
+            )}
+            <Button variant="outline" className="w-full justify-start" leftIcon={<HistoryIcon />} onClick={onClose}>
+              Donation History ({user.donationHistory?.length ?? 0})
+            </Button>
+            <Button variant="outline" className="w-full justify-start" leftIcon={<StarIcon />} onClick={onClose}>
+              Reviews & Ratings ({user.ratings?.length ?? 0})
+            </Button>
+            <Button variant="outline" className="w-full justify-start text-red-600 border-red-200 hover:bg-red-50" leftIcon={<UserIcon />} onClick={onDeactivate}>
+              Deactivate Profile
+            </Button>
+            <Button
+              variant="danger"
+              className="w-full justify-start"
+              leftIcon={<LogOutIcon />}
+              onClick={() => {
+                onLogout();
+                onClose();
+              }}
+            >
+              Logout
+            </Button>
           </div>
         </div>
       </div>

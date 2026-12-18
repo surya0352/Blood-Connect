@@ -15,6 +15,10 @@ export interface User {
   location: Location;
   isVerified: boolean;
   isAvailable: boolean;
+  isActive?: boolean;
+  locationConsent?: boolean;
+  contactConsent?: boolean;
+  preferredContactMethod?: 'phone' | 'email' | 'in-app';
   lastDonation?: string;
   createdAt: string;
 }
@@ -34,6 +38,9 @@ export interface BloodRequest {
   recipientId: string;
   recipientName: string;
   recipientPhone: string;
+  recipientEmail?: string;
+  contactPreference?: 'phone' | 'email' | 'in-app';
+  patientName?: string;
   bloodType: BloodType;
   unitsNeeded: number;
   urgency: 'normal' | 'urgent' | 'critical';
@@ -48,6 +55,8 @@ export interface BloodRequest {
   updatedAt: string;
   matchedDonors?: DonorMatch[];
   expiresAt?: string;
+  isFlagged?: boolean;
+  flagReason?: string;
 }
 
 export interface DonorMatch {
@@ -56,8 +65,11 @@ export interface DonorMatch {
   donorPhone: string;
   distance: number;
   estimatedTime: string;
-  status: 'pending' | 'accepted' | 'declined' | 'completed';
+  status: 'pending' | 'accepted' | 'unavailable' | 'declined' | 'completed';
+  contactShared?: boolean;
+  note?: string;
   matchedAt: string;
+  respondedAt?: string;
 }
 
 export interface DonorProfile extends User {
@@ -67,6 +79,7 @@ export interface DonorProfile extends User {
   totalDonations: number;
   ratings: DonorRating[];
   averageRating: number;
+  distance?: number | null;
 }
 
 export interface DonationRecord {
@@ -118,6 +131,30 @@ export interface Notification {
   isRead: boolean;
   relatedId?: string;
   createdAt: string;
+}
+
+export interface ReportItem {
+  id: string;
+  reporterId: string;
+  reporterName: string;
+  targetType: 'request' | 'user';
+  targetId: string;
+  reason: 'fake' | 'duplicate' | 'abusive' | 'spam' | 'incorrect-info' | 'other';
+  description?: string;
+  status: 'open' | 'reviewed' | 'resolved' | 'dismissed';
+  adminNote?: string;
+  reviewedBy?: string;
+  createdAt: string;
+}
+
+export interface AdminStats {
+  totalDonors: number;
+  availableDonors: number;
+  totalRequesters: number;
+  pendingRequests: number;
+  inProgressRequests: number;
+  fulfilledRequests: number;
+  openReports: number;
 }
 
 export interface SearchFilters {

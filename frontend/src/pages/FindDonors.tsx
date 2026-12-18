@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Header, Footer } from '../components/layout';
 import { Button, Card, Input, Badge, Avatar } from '../components/ui';
-import { DonorCard, SearchFilters, BloodTypeBadge } from '../components/features';
+import { DonorCard, DonorMap, SearchFilters, BloodTypeBadge } from '../components/features';
 import { api } from '../services/api';
 import { DonorProfile, SearchFilters as SearchFiltersType, BloodType, Location } from '../types';
 import { MapPin, Filter, X, Loader2, MapPin as MapPinIcon, Heart, Shield, Clock, Phone, MessageCircle, ChevronDown, ChevronUp } from 'lucide-react';
@@ -231,16 +231,12 @@ export function FindDonors() {
           </div>
         </section>
 
-        {/* Map View Placeholder */}
+        {/* Map View */}
         {showMap && (
           <section className="py-8 bg-white border-t border-gray-100">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <Card className="h-96 flex items-center justify-center">
-                <div className="text-center text-gray-500">
-                  <MapPinIcon className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-                  <h3 className="text-lg font-medium text-gray-900 mb-2">Map View Coming Soon</h3>
-                  <p className="text-sm">Interactive map with donor locations will be available soon.</p>
-                </div>
+              <Card className="p-4">
+                <DonorMap donors={sortedDonors} userLocation={userLocation} />
               </Card>
             </div>
           </section>
